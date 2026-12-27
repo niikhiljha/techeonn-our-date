@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pick our date 💌</title>
+<meta name="description" content="Ek chhoti si website, ek bada sawaal — date kab hai?">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--pink:#ff4d7e;--deep:#c9184a;--soft:#fff0f3;--ink:#3a0d1e}
+  body{font-family:ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#ffe3ec 0%,#ffc2d4 45%,#ff8fab 100%);min-height:100dvh;color:var(--ink);overflow-x:hidden}
+  .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .hearts span{position:absolute;bottom:-40px;animation:rise linear infinite;opacity:.55}
+  @keyframes rise{to{transform:translateY(-115dvh) rotate(40deg)}}
+  main{position:relative;max-width:480px;margin:0 auto;padding:28px 20px 48px;min-height:100dvh;display:flex;flex-direction:column}
+  .dots{display:flex;gap:8px;justify-content:center;margin:6px 0 22px}
+  .dots i{width:26px;height:6px;border-radius:99px;background:#ffffff88;transition:.3s}
+  .dots i.on{background:var(--deep)}
+  .screen{display:none;flex:1;flex-direction:column;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  .screen.active{display:flex}
+  @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+  .big{font-size:64px;text-align:center;animation:bob 2.2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+  h1{font-size:clamp(28px,8vw,40px);line-height:1.15;text-align:center;margin:14px 0 8px;font-weight:800}
+  .sub{text-align:center;font-size:16px;opacity:.75;margin-bottom:26px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:#ffffffd9;border:3px solid transparent;border-radius:20px;padding:18px 10px;text-align:center;cursor:pointer;font-size:16px;font-weight:700;transition:.18s;box-shadow:0 6px 18px #c9184a22}
+  .card .e{display:block;font-size:36px;margin-bottom:6px}
+  .card:active{transform:scale(.95)}
+  .card.sel{border-color:var(--deep);background:#fff;transform:scale(1.04)}
+  .days{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+  .days::-webkit-scrollbar{display:none}
+  .day{flex:0 0 auto;background:#ffffffd9;border:3px solid transparent;border-radius:18px;padding:12px 16px;text-align:center;cursor:pointer;font-weight:700;box-shadow:0 6px 18px #c9184a22}
+  .day small{display:block;font-weight:600;opacity:.6;text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+  .day b{font-size:24px}
+  .day.sel{border-color:var(--deep);background:#fff;transform:scale(1.06)}
+  .cta{margin-top:auto;padding-top:28px}
+  button.main{width:100%;border:none;background:linear-gradient(90deg,var(--pink),var(--deep));color:#fff;font-size:19px;font-weight:800;padding:18px;border-radius:99px;cursor:pointer;box-shadow:0 12px 26px #c9184a55;transition:.2s;font-family:inherit}
+  button.main:disabled{opacity:.35;box-shadow:none}
+  button.main:not(:disabled):active{transform:scale(.97)}
+  .back{background:none;border:none;font-size:15px;font-weight:700;color:var(--deep);cursor:pointer;padding:10px;font-family:inherit}
+  .ticket{background:#fff;border-radius:26px;padding:28px 24px;box-shadow:0 24px 50px #c9184a44;position:relative;text-align:center}
+  .ticket:before,.ticket:after{content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:#ff8fab;top:58%}
+  .ticket:before{left:-17px}.ticket:after{right:-17px}
+  .ticket h2{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--deep)}
+  .ticket .who{font-size:30px;font-weight:800;margin:8px 0 2px}
+  .rows{margin:20px 0;border-top:2px dashed #ffc2d4;padding-top:16px;text-align:left}
+  .rows div{display:flex;justify-content:space-between;padding:7px 2px;font-size:16px}
+  .rows span{opacity:.6}.rows b{text-align:right}
+  .stamp{display:inline-block;border:3px solid var(--deep);color:var(--deep);font-weight:900;letter-spacing:.14em;padding:6px 16px;border-radius:10px;transform:rotate(-6deg);margin-top:6px}
+  .small{text-align:center;font-size:13px;opacity:.65;margin-top:18px}
+  .maker{background:#ffffffcc;border-radius:20px;padding:18px;margin-top:22px}
+  .maker p{font-weight:800;text-align:center;margin-bottom:12px}
+  .maker input{width:100%;padding:13px 16px;border:2px solid #ffc2d4;border-radius:14px;font-size:16px;margin-bottom:10px;font-family:inherit;background:#fff}
+  .maker button{width:100%;padding:14px;border:none;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:99px;font-weight:700;transition:.35s;z-index:10;white-space:nowrap}
+  .toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+<canvas id="confetti"></canvas>
+<main>
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+
+  <section class="screen active" data-step="0">
+    <div class="big">💌</div>
+    <h1 id="hello">Hey you…<br>ek date ho jaye?</h1>
+    <p class="sub">Maine poori website bana di hai.<br>Tumhe bas 4 cheezein chunni hain. Bas.</p>
+    <div class="cta"><button class="main" onclick="go(1)">Chalo, shuru karte hain ❤️</button></div>
+  </section>
+
+  <section class="screen" data-step="1">
+    <div class="big">📅</div>
+    <h1>Kab milen?</h1>
+    <p class="sub">Din tum chuno, baaki sab mera kaam.</p>
+    <div class="days" id="days"></div>
+    <div class="cta"><button class="main" id="b1" disabled onclick="go(2)">Ye din pakka →</button>
+    <button class="back" onclick="go(0)">← peeche</button></div>
+  </section>
+
+  <section class="screen" data-step="2">
+    <div class="big">🕰️</div>
+    <h1>Kitne baje?</h1>
+    <p class="sub">Late aana allowed hai. Thoda sa.</p>
+    <div class="grid" id="times"></div>
+    <div class="cta"><button class="main" id="b2" disabled onclick="go(3)">Time set →</button>
+    <button class="back" onclick="go(1)">← peeche</button></div>
+  </section>
+
+  <section class="screen" data-step="3">
+    <div class="big">📍</div>
+    <h1>Kahan chalen?</h1>
+    <p class="sub">Jagah tumhari, kharcha mera. Deal?</p>
+    <div class="grid" id="places"></div>
+    <div class="cta"><button class="main" id="b3" disabled onclick="go(4)">Jagah pakki →</button>
+    <button class="back" onclick="go(2)">← peeche</button></div>
+  </section>
+
+  <section class="screen" data-step="4">
+    <div class="big">🍽️</div>
+    <h1>Khaayenge kya?</h1>
+    <p class="sub">Aakhri sawaal. Phir ticket ban jayegi.</p>
+    <div class="grid" id="foods"></div>
+    <div class="cta"><button class="main" id="b4" disabled onclick="finish()">Ticket banao 🎟️</button>
+    <button class="back" onclick="go(3)">← peeche</button></div>
+  </section>
+
+  <section class="screen" data-step="5">
+    <div class="ticket">
+      <h2>🎟️ Date Ticket</h2>
+      <div class="who" id="tWho">Tum + Main</div>
+      <div class="small" style="margin:0">do log, ek shaam, koi bahana nahi</div>
+      <div class="rows">
+        <div><span>📅 Din</span><b id="tDay"></b></div>
+        <div><span>🕰️ Time</span><b id="tTime"></b></div>
+        <div><span>📍 Jagah</span><b id="tPlace"></b></div>
+        <div><span>🍽️ Khaana</span><b id="tFood"></b></div>
+      </div>
+      <div class="stamp">DATE LOCKED ❤️</div>
+    </div>
+    <div class="cta" style="padding-top:22px">
+      <button class="main" onclick="sendBack()">Ye ticket bhej do 💬</button>
+      <p class="small">Screenshot leke bhej dena — wahi sabse cute reply hoga.</p>
+    </div>
+    <div class="maker">
+      <p>Apni crush ke liye aisi website chahiye? 👇</p>
+      <input id="mName" placeholder="Uska naam">
+      <input id="mFrom" placeholder="Tumhara naam">
+      <button onclick="makeLink()">Mera link banao 🔗</button>
+    </div>
+    <p class="small">made with ❤️ by <b>@techeonn</b> · roz ek nayi website</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const q=new URLSearchParams(location.search);
+const name=(q.get('name')||'').trim(), from=(q.get('from')||'').trim();
+if(name) document.getElementById('hello').innerHTML='Hey '+esc(name)+'…<br>ek date ho jaye?';
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+const pick={};
+const hearts=document.getElementById('hearts');
+for(let i=0;i<22;i++){const s=document.createElement('span');s.textContent=['❤️','💗','💖','✨'][i%4];
+  s.style.left=Math.random()*100+'vw';s.style.fontSize=(14+Math.random()*22)+'px';
+  s.style.animationDuration=(7+Math.random()*8)+'s';s.style.animationDelay=(-Math.random()*10)+'s';hearts.appendChild(s)}
+
+const daysEl=document.getElementById('days');
+for(let i=1;i<=14;i++){const d=new Date();d.setDate(d.getDate()+i);
+  const label=d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  const el=document.createElement('div');el.className='day';
+  el.innerHTML='<small>'+d.toLocaleDateString('en-IN',{weekday:'short'})+'</small><b>'+d.getDate()+'</b><small>'+d.toLocaleDateString('en-IN',{month:'short'})+'</small>';
+  el.onclick=()=>choose(daysEl,el,'day',label,'b1');daysEl.appendChild(el)}
+
+function fill(id,items,key,btn){const el=document.getElementById(id);
+  items.forEach(([e,t])=>{const c=document.createElement('div');c.className='card';
+    c.innerHTML='<span class="e">'+e+'</span>'+t;
+    c.onclick=()=>choose(el,c,key,e+' '+t,btn);el.appendChild(c)})}
+fill('times',[['🌅','Subah 10 baje'],['☀️','Dopahar 1 baje'],['🌇','Shaam 5 baje'],['🌙','Raat 8 baje']],'time','b2');
+fill('places',[['☕','Cafe date'],['🎬','Movie'],['🚗','Long drive'],['🌳','Park walk']],'place','b3');
+fill('foods',[['🍕','Pizza'],['🍜','Momos + noodles'],['🍦','Ice cream'],['☕','Bas chai']],'food','b4');
+
+function choose(parent,el,key,val,btn){
+  [...parent.children].forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');pick[key]=val;
+  document.getElementById(btn).disabled=false;
+  if(navigator.vibrate)navigator.vibrate(15);
+}
+function go(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',+s.dataset.step===n));
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<=Math.min(n,4)));
+  window.scrollTo({top:0});
+}
+function finish(){
+  go(5);
+  document.getElementById('tWho').textContent=(name||'Tum')+' + '+(from||'Main');
+  tDay.textContent=pick.day;tTime.textContent=pick.time;
+  tPlace.textContent=pick.place;tFood.textContent=pick.food;
+  confetti();
+}
+function sendBack(){
+  const msg='🎟️ Date locked!\n📅 '+pick.day+'\n🕰️ '+pick.time+'\n📍 '+pick.place+'\n🍽️ '+pick.food+'\nAb bahana nahi chalega ❤️';
+  if(navigator.share){navigator.share({text:msg}).catch(()=>{})}
+  else{navigator.clipboard.writeText(msg);toast('Ticket copy ho gaya — bhej do 💬')}
+}
+function makeLink(){
+  const n=document.getElementById('mName').value.trim(),f=document.getElementById('mFrom').value.trim();
+  if(!n){toast('Pehle uska naam likho 🥺');return}
+  const url=location.origin+location.pathname+'?name='+encodeURIComponent(n)+(f?'&from='+encodeURIComponent(f):'');
+  navigator.clipboard.writeText(url).then(()=>toast('Link copy! Ab bhej do 💌'));
+}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2600)}
+function confetti(){
+  const c=document.getElementById('confetti'),x=c.getContext('2d');
+  c.width=innerWidth;c.height=innerHeight;
+  const parts=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,
+    s:5+Math.random()*8,v:2+Math.random()*3.5,r:Math.random()*Math.PI,
+    col:['#ff4d7e','#c9184a','#ffb3c6','#fff','#ffd166'][Math.floor(Math.random()*5)]}));
+  let t=0;(function frame(){x.clearRect(0,0,c.width,c.height);
+    parts.forEach(p=>{p.y+=p.v;p.r+=.05;x.save();x.translate(p.x,p.y);x.rotate(p.r);
+      x.fillStyle=p.col;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(++t<220)requestAnimationFrame(frame);else x.clearRect(0,0,c.width,c.height)})();
+}
+</script>
+</body>
+</html>
